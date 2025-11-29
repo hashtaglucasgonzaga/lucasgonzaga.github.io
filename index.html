@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas Gonzaga | Observability Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #141416;
+            --bg-tertiary: #1c1c1f;
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #22c55e;
+            --accent-dim: #16a34a;
+            --accent-glow: rgba(34, 197, 94, 0.15);
+            --border: #27272a;
+            --card-bg: #18181b;
+            --code-bg: #1e1e22;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #fafafa;
+            --bg-secondary: #f4f4f5;
+            --bg-tertiary: #e4e4e7;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #16a34a;
+            --accent-dim: #15803d;
+            --accent-glow: rgba(22, 163, 74, 0.1);
+            --border: #d4d4d8;
+            --card-bg: #ffffff;
+            --code-bg: #f4f4f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        .glow-orb {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            z-index: -1;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-50px, 50px) scale(1.1); }
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            transition: background-color var(--transition-speed);
+        }
+
+        .nav-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-btn:hover {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hero-label::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.9); }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 10px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all var(--transition-speed);
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        section {
+            padding: 6rem 0;
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+        }
+
+        .about-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all var(--transition-speed);
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform var(--transition-speed);
+        }
+
+        .skill-card:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .skill-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .skill-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .skill-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .experience-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: all var(--transition-speed);
+        }
+
+        .experience-card:hover {
+            border-color: var(--accent);
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .experience-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .experience-period {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            background: var(--accent-glow);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        .experience-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .experience-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .highlight-tag {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cert-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            transition: all var(--transition-speed);
+        }
+
+        .cert-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .cert-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-glow);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .cert-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-issuer {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 1.5rem;
+            transition: all var(--transition-speed);
+        }
+
+        .project-card:hover {
+            border-color: var(--accent);
+        }
+
+        .project-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .project-title::before {
+            content: '>';
+            color: var(--accent);
+        }
+
+        .project-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tech-tag {
+            background: var(--code-bg);
+            color: var(--accent);
+            padding: 0.4rem 0.85rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: color var(--transition-speed);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem; }
+            .container { padding: 0 1.25rem; }
+            .about-content { grid-template-columns: 1fr; gap: 2rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero-description { font-size: 1.1rem; }
+            section { padding: 4rem 0; }
+            .experience-header { flex-direction: column; }
+            .nav-logo { font-size: 0.95rem; }
+            .toggle-btn { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+
+    <nav>
+        <div class="nav-logo">&lt;lucas.gonzaga /&gt;</div>
+        <div class="nav-controls">
+            <button class="toggle-btn" id="langToggle" onclick="toggleLanguage()">
+                <span id="langIcon">🇧🇷</span>
+                <span id="langText">PT</span>
+            </button>
+            <button class="toggle-btn" id="themeToggle" onclick="toggleTheme()">
+                <span id="themeIcon">☀️</span>
+                <span id="themeText">Light</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-label">
+                <span data-en="Available for opportunities" data-pt="Disponível para oportunidades"></span>
+            </div>
+            <h1>
+                <span data-en="Observability" data-pt="Engenheiro de"></span><br>
+                <span class="accent" data-en="Engineer" data-pt="Observabilidade"></span>
+            </h1>
+            <p class="hero-description" data-en="Building reliable systems through metrics, logs, and traces. Focused on SRE practices, infrastructure monitoring, and making complex systems observable." data-pt="Construindo sistemas confiáveis através de métricas, logs e traces. Focado em práticas SRE, monitoramento de infraestrutura e tornando sistemas complexos observáveis."></p>
+            <div class="hero-links">
+                <a href="https://github.com/hashtaglucasgonzaga" class="btn btn-primary" target="_blank">GitHub</a>
+                <a href="https://linkedin.com/in/hashtaglucasgonzaga" class="btn btn-secondary" target="_blank">LinkedIn</a>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="section-header">
+                <div class="section-label" data-en="About" data-pt="Sobre"></div>
+                <h2 class="section-title" data-en="Background" data-pt="Trajetória"></h2>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <p data-en="I started my technical career at 18, spending nearly a decade managing IT infrastructure in Brazil — Windows Server environments, technical support, server configuration, and IT procurement." data-pt="Comecei minha carreira técnica aos 18 anos, passando quase uma década gerenciando infraestrutura de TI no Brasil — ambientes Windows Server, suporte técnico, configuração de servidores e procurement de TI."></p>
+                    <p data-en="Now based in Dublin, Ireland, I'm focused on observability engineering and SRE practices. I build monitoring stacks, instrument applications, and create alerting systems that keep services reliable." data-pt="Agora baseado em Dublin, Irlanda, estou focado em engenharia de observabilidade e práticas SRE. Construo stacks de monitoramento, instrumento aplicações e crio sistemas de alertas que mantêm serviços confiáveis."></p>
+                    <p data-en="My goal is to work at companies where reliability and observability are taken seriously — turning complex distributed systems into something teams can understand and trust." data-pt="Meu objetivo é trabalhar em empresas onde confiabilidade e observabilidade são levadas a sério — transformando sistemas distribuídos complexos em algo que times podem entender e confiar."></p>
+                </div>
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">~10</div>
+                        <div class="stat-label" data-en="Years in IT" data-pt="Anos em TI"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label" data-en="Certifications" data-pt="Certificações"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label" data-en="Monitoring Tools" data-pt="Ferramentas"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">∞</div>
+                        <div class="stat-label" data-en="Curiosity" data-pt="Curiosidade"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills">
+            <div class="section-header">
+                <div class="section-label" data-en="Skills" data-pt="Habilidades"></div>
+                <h2 class="section-title" data-en="Tech Stack" data-pt="Stack Técnica"></h2>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-icon">📊</div>
+                    <div class="skill-name">Prometheus</div>
+                    <div class="skill-desc" data-en="Metrics collection, PromQL queries, alerting rules, service discovery" data-pt="Coleta de métricas, queries PromQL, regras de alerta, service discovery"></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">📈</div>
+                    <div class="skill-name">Grafana</div>
+                    <div class="skill-desc" data-en="Dashboard creation, data visualization, alerting, LLM plugin integration" data-pt="Criação de dashboards, visualização de dados, alertas, integração com LLM"></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🚨</div>
+                    <div class="skill-name">Alertmanager</div>
+                    <div class="skill-desc" data-en="Alert routing, grouping, silencing, notification integrations" data-pt="Roteamento de alertas, agrupamento, silenciamento, integrações"></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🐧</div>
+                    <div class="skill-name">Linux</div>
+                    <div class="skill-desc" data-en="System administration, shell scripting, troubleshooting, performance analysis" data-pt="Administração de sistemas, shell scripting, troubleshooting, análise de performance"></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🐳</div>
+                    <div class="skill-name">Docker</div>
+                    <div class="skill-desc" data-en="Containerization, Docker Compose, container monitoring" data-pt="Containerização, Docker Compose, monitoramento de containers"></div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">📝</div>
+                    <div class="skill-name">PromQL</div>
+                    <div class="skill-desc" data-en="Advanced queries, rate(), irate(), histograms, aggregations" data-pt="Queries avançadas, rate(), irate(), histogramas, agregações"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience">
+            <div class="section-header">
+                <div class="section-label" data-en="Experience" data-pt="Experiência"></div>
+                <h2 class="section-title" data-en="Career Path" data-pt="Trajetória Profissional"></h2>
+            </div>
+            
+            <div class="experience-card">
+                <div class="experience-header">
+                    <h3 class="experience-title" data-en="IT Infrastructure Specialist" data-pt="Especialista em Infraestrutura de TI"></h3>
+                    <span class="experience-period" data-en="~10 years | Brazil" data-pt="~10 anos | Brasil"></span>
+                </div>
+                <p class="experience-description" data-en="Managed Windows Server environments and maintained user terminals. Built and configured servers for internal operational needs. Provided technical support and optimized internal communication systems. Oversaw IT procurement and reduced costs through strategic planning." data-pt="Gerenciei ambientes Windows Server e mantive terminais de usuários. Construí e configurei servidores para necessidades operacionais internas. Forneci suporte técnico e otimizei sistemas de comunicação interna. Supervisionei procurement de TI e reduzi custos através de planejamento estratégico."></p>
+                <div class="experience-highlights">
+                    <span class="highlight-tag">Windows Server</span>
+                    <span class="highlight-tag" data-en="Technical Support" data-pt="Suporte Técnico"></span>
+                    <span class="highlight-tag" data-en="Infrastructure" data-pt="Infraestrutura"></span>
+                    <span class="highlight-tag" data-en="IT Procurement" data-pt="Procurement TI"></span>
+                </div>
+            </div>
+
+            <div class="experience-card">
+                <div class="experience-header">
+                    <h3 class="experience-title" data-en="Observability Engineer (Transitioning)" data-pt="Engenheiro de Observabilidade (Em Transição)"></h3>
+                    <span class="experience-period" data-en="Present | Dublin, Ireland" data-pt="Presente | Dublin, Irlanda"></span>
+                </div>
+                <p class="experience-description" data-en="Building comprehensive monitoring lab with Prometheus, Grafana, and Alertmanager. Developing expertise in application instrumentation and RED metrics. Pursuing SRE roles at major tech companies with strong Dublin presence." data-pt="Construindo laboratório completo de monitoramento com Prometheus, Grafana e Alertmanager. Desenvolvendo expertise em instrumentação de aplicações e métricas RED. Buscando posições SRE em grandes empresas de tecnologia com presença em Dublin."></p>
+                <div class="experience-highlights">
+                    <span class="highlight-tag">Prometheus</span>
+                    <span class="highlight-tag">Grafana</span>
+                    <span class="highlight-tag">Alertmanager</span>
+                    <span class="highlight-tag">PromQL</span>
+                    <span class="highlight-tag">Docker</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="education">
+            <div class="section-header">
+                <div class="section-label" data-en="Education" data-pt="Educação"></div>
+                <h2 class="section-title" data-en="Academic Background" data-pt="Formação Acadêmica"></h2>
+            </div>
+            <div class="experience-card">
+                <div class="experience-header">
+                    <h3 class="experience-title" data-en="Bachelor's Degree in Information Technology" data-pt="Bacharelado em Informática e Cidadania"></h3>
+                    <span class="experience-period">2012 - 2017</span>
+                </div>
+                <p class="experience-description" data-en="Federal University of Paraná (UFPR) — one of Brazil's top public universities. Degree recognized in Ireland by QQI as Honours Bachelor Degree at NFQ Level 8 (European Qualifications Framework)." data-pt="Universidade Federal do Paraná (UFPR) — uma das principais universidades públicas do Brasil. Diploma reconhecido na Irlanda pelo QQI como Honours Bachelor Degree no NFQ Level 8 (European Qualifications Framework)."></p>
+                <div class="experience-highlights">
+                    <span class="highlight-tag">UFPR</span>
+                    <span class="highlight-tag" data-en="Federal University" data-pt="Universidade Federal"></span>
+                    <span class="highlight-tag">QQI Level 8</span>
+                    <span class="highlight-tag" data-en="EU Recognized" data-pt="Reconhecido na UE"></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="certifications">
+            <div class="section-header">
+                <div class="section-label" data-en="Certifications" data-pt="Certificações"></div>
+                <h2 class="section-title" data-en="Credentials" data-pt="Credenciais"></h2>
+            </div>
+            <div class="certs-grid">
+                <div class="cert-card">
+                    <div class="cert-icon">☁️</div>
+                    <div>
+                        <div class="cert-name">Oracle Cloud Infrastructure Associate</div>
+                        <div class="cert-issuer">Oracle</div>
+                    </div>
+                </div>
+                <div class="cert-card">
+                    <div class="cert-icon">🔍</div>
+                    <div>
+                        <div class="cert-name">Oracle Observability Professional</div>
+                        <div class="cert-issuer">Oracle</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <div class="section-header">
+                <div class="section-label" data-en="Projects" data-pt="Projetos"></div>
+                <h2 class="section-title" data-en="Lab Work" data-pt="Laboratório"></h2>
+            </div>
+            
+            <div class="project-card">
+                <h3 class="project-title" data-en="Observability Monitoring Stack" data-pt="Stack de Monitoramento e Observabilidade"></h3>
+                <p class="project-description" data-en="Complete monitoring environment with infrastructure metrics collection, custom dashboards tracking CPU, memory, disk, and network. Implemented advanced PromQL queries including rate(), irate(), avg(), max(), and without(). Integrated AI capabilities with Grafana LLM plugin." data-pt="Ambiente completo de monitoramento com coleta de métricas de infraestrutura, dashboards customizados rastreando CPU, memória, disco e rede. Implementei queries PromQL avançadas incluindo rate(), irate(), avg(), max() e without(). Integrei capacidades de IA com plugin LLM do Grafana."></p>
+                <div class="project-tech">
+                    <span class="tech-tag">Prometheus</span>
+                    <span class="tech-tag">Grafana</span>
+                    <span class="tech-tag">Alertmanager</span>
+                    <span class="tech-tag">Node Exporter</span>
+                    <span class="tech-tag">Docker</span>
+                    <span class="tech-tag">PromQL</span>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3 class="project-title" data-en="Application Instrumentation (In Progress)" data-pt="Instrumentação de Aplicações (Em Andamento)"></h3>
+                <p class="project-description" data-en="Expanding from infrastructure monitoring to application-level observability. Building Flask API examples with RED metrics (Rate, Errors, Duration) to understand service-level monitoring." data-pt="Expandindo do monitoramento de infraestrutura para observabilidade a nível de aplicação. Construindo exemplos de API Flask com métricas RED (Rate, Errors, Duration) para entender monitoramento a nível de serviço."></p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Flask</span>
+                    <span class="tech-tag">RED Metrics</span>
+                    <span class="tech-tag">prometheus-flask-exporter</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://github.com/hashtaglucasgonzaga" target="_blank">GitHub</a>
+                <a href="https://linkedin.com/in/hashtaglucasgonzaga" target="_blank">LinkedIn</a>
+                <a href="mailto:hashtaglucasgonzaga@gmail.com">Email</a>
+            </div>
+            <p class="footer-copy">© 2025 Lucas Gonzaga. <span data-en="Built with focus and coffee." data-pt="Construído com foco e café."></span></p>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'en';
+        
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'pt' : 'en';
+            updateLanguage();
+            localStorage.setItem('lang', currentLang);
+        }
+
+        function updateLanguage() {
+            const elements = document.querySelectorAll('[data-en], [data-pt]');
+            elements.forEach(el => {
+                const text = el.getAttribute('data-' + currentLang);
+                if (text) {
+                    el.textContent = text;
+                }
+            });
+
+            const langIcon = document.getElementById('langIcon');
+            const langText = document.getElementById('langText');
+            if (currentLang === 'en') {
+                langIcon.textContent = '🇧🇷';
+                langText.textContent = 'PT';
+            } else {
+                langIcon.textContent = '🇬🇧';
+                langText.textContent = 'EN';
+            }
+
+            document.documentElement.lang = currentLang;
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        }
+
+        function updateThemeButton(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            if (theme === 'dark') {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light';
+            } else {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedLang = localStorage.getItem('lang') || 'en';
+            
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            currentLang = savedLang;
+            
+            updateThemeButton(savedTheme);
+            updateLanguage();
+        });
+    </script>
+</body>
+</html>
